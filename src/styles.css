@@ -95,6 +95,7 @@
   --destructive: oklch(0.55 0.2 27);
   --destructive-foreground: oklch(0.985 0.005 85);
   --border: oklch(0.9 0.01 85);
+  --highlight: oklch(0.93 0.09 95);
   --input: oklch(0.87 0.012 85);
   --ring: oklch(0.6 0.1 264);
   --chart-1: oklch(0.646 0.222 41.116);
@@ -114,6 +115,7 @@
 
 .dark {
   color-scheme: dark;
+  --highlight: oklch(0.45 0.09 95);
   --background: oklch(0.129 0.042 264.695);
   --foreground: oklch(0.984 0.003 247.858);
   --card: oklch(0.208 0.042 265.755);
@@ -248,4 +250,11 @@
   float: left;
   height: 0;
   pointer-events: none;
+}
+
+/* A passage the assistant points to. It is drawn on screen only and never saved. */
+.doc-content .source-highlight {
+  background-color: var(--highlight);
+  border-radius: 2px;
+  box-shadow: 0 0 0 2px var(--highlight);
 }

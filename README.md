@@ -93,6 +93,21 @@ you so and asks you to invite them to sign up first.
 
 ---
 
+### The assistant (AI features)
+
+Three features use an AI assistant to help people read and check a document. None of them ever
+changes the document itself.
+
+| Feature | What it does | Who can use it |
+| --- | --- | --- |
+| Reading views | Buttons above the page show the same document as an **Executive brief** (headline, key points, why it matters, decisions needed), as **Action items** (task, owner, due date) or as **Decisions** (what is decided, what is still open). "Full document" brings the normal page back. | Everyone who can open the document |
+| Review | In the Assistant panel, "Review this document" lists contradictions, vague commitments, unsupported claims and missing risks, each with the sentence it refers to. | The owner and people who can edit |
+| Ask | In the Assistant panel, type a question. The answer comes only from the document, and the sentences it is based on are highlighted on the page. | Everyone who can open the document |
+
+Results are written by an AI and can be wrong, so check important details against the document.
+When the document is saved again, earlier results are marked as out of date. Very long documents
+are read only up to their first 60,000 characters. Each result uses the app's AI allowance.
+
 ## 3. A walk through the screens
 
 | Screen | Address | What you see |

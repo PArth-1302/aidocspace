@@ -140,7 +140,12 @@ function RootComponent() {
     const { data } = supabase.auth.onAuthStateChange((event) => {
       if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
       void router.invalidate();
-      if (event !== "SIGNED_OUT") void queryClient.invalidateQueries();
+      // Assistant results cost an AI request each, so they are only remade when asked for.
+      if (event !== "SIGNED_OUT") {
+        void queryClient.invalidateQueries({
+          predicate: (query) => query.queryKey[0] !== "insights",
+        });
+      }
     });
     return () => data.subscription.unsubscribe();
   }, [router, queryClient]);
