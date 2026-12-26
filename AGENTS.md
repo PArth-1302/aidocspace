@@ -37,3 +37,4 @@ use the editor.
 - Shares are created only through the `share_document` function. Why: it checks ownership before resolving an email.
 - Document saves go through `useDocumentSaver`, which sends the last seen `updated_at`. Why: a save must not silently overwrite a newer version.
 - Imported files become HTML, then TipTap JSON via `htmlToDocument` with the editor's own extensions. Why: only supported formatting survives, so no unsafe markup is stored.
+- New tables start with `REVOKE ALL ... FROM PUBLIC, anon, authenticated`, then grant only the needed columns. Why: default privileges give those roles full table access, which makes column grants meaningless.
