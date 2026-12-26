@@ -40,7 +40,6 @@ backend. You only need the rest of this guide if you want to run the code on you
 | **Bun**, a recent version (this project was built with 1.4.5) | Installs the project's building blocks and runs it | Type `bun --version` in a terminal |
 | **Git** (optional) | To download the code | Type `git --version` in a terminal |
 | An internet connection | The app talks to its online backend | n/a |
-| An email inbox you can open | To confirm your new account | n/a |
 
 **What is a terminal?** A window where you type commands. On Windows open "PowerShell" from the
 Start menu; on macOS open "Terminal" from Applications > Utilities; on Linux open "Terminal".
@@ -116,14 +115,10 @@ To stop the application later, click the terminal window and press `Ctrl` + `C`.
 ## 4. Create an account and try it
 
 1. On the welcome page choose to create an account.
-2. Enter a **real email address you can open** and a password. Very common passwords are
-   refused; choose something less guessable.
-3. DocSpace shows a "check your email" message. Open your inbox, find the confirmation email
-   and click the link inside it. If it does not arrive within a minute or two, look in the spam
-   folder.
-4. Return to DocSpace and sign in with the same email and password.
-5. You land on **My documents**, which is empty the first time.
-6. Create a new document, type a title, and write something. Try the formatting buttons.
+2. Enter your name, an email address and a password. Very common passwords are refused;
+   choose something less guessable. There is no confirmation email: you are signed in at once.
+3. You land on **My documents**, which is empty the first time.
+4. Create a new document, type a title, and write something. Try the formatting buttons.
    Watch the status near the top change to "Saved".
 7. Reload the page. Your text is still there.
 8. Go back to My documents and import a `.txt`, `.md` or `.docx` file from your computer. It
@@ -135,7 +130,7 @@ To stop the application later, click the terminal window and press `Ctrl` + `C`.
 
 Sharing needs two people. You can play both on one computer.
 
-1. Create a **second account** with a different email address and confirm it, exactly as in
+1. Create a **second account** with a different email address, exactly as in
    section 4. An easy way to stay signed in to both at once is to use a normal browser window
    for the first account and a private (incognito) window for the second.
 2. As the first person, open a document and choose **Share**.
@@ -231,14 +226,16 @@ The database structure and every access rule are recorded as two files, applied 
 | --- | --- |
 | `drizzle/migrations/0000_create_docspace_schema.sql` | The three tables, the access rules, the sharing function, and the automatic profile created on sign-up. |
 | `drizzle/migrations/0001_lock_down_table_privileges.sql` | Removes all default permissions and grants back only what is needed, so a document's owner and a profile's email cannot be changed. |
+| `drizzle/migrations/0002_document_live_updates.sql` | Live updates: tells everyone who has a document open that it changed, and lets only people with access listen. |
+| `drizzle/migrations/0003_document_page_settings.sql` | Lets each document remember its page look (margins, font, paper, border). |
 
 **Changing the database.** Changes are made from inside the Lovable project, which writes a new
 migration file and applies it to the backend. Do not edit the existing migration files by hand,
 and do not edit the generated files in `src/integrations/supabase/`.
 
 **Using your own separate backend.** This is only needed if you want a copy that is completely
-independent of the original. Create a Supabase project, run the two migration files above in
-order in its SQL editor, turn on email-and-password sign-in with email confirmation, and
+independent of the original. Create a Supabase project, run the migration files above in
+order in its SQL editor, turn on email-and-password sign-in without email confirmation, and
 replace the values in `.env` with your project's address, publishable key and identifier. This
 path has not been tested as part of this project.
 
@@ -266,10 +263,9 @@ At the time of writing, this project has not been published yet.
 | `bun install` shows errors | Interrupted download or an old Bun version | Update Bun to the latest version, delete the `node_modules` folder, and run `bun install` again. |
 | The address does not open in the browser | The app is not running, or it started on a different address | Check the terminal still shows the app running and use exactly the address it printed. |
 | "Port is already in use" | Another program, or an earlier copy of the app, is using that address | Close the other terminal running the app, or use the new address the terminal prints. |
-| The confirmation email never arrives | It went to spam, or the address was mistyped | Check spam; otherwise sign up again with the correct address. |
-| "That email or password is not right." | Wrong details, or the email has not been confirmed yet | Open the confirmation link first, then sign in again. |
+| "That email or password is not right." | Wrong email or password | Check both and try again. |
 | "That password is too easy to guess." | The password appears in lists of leaked passwords | Choose a longer, less common password. |
-| Sharing says no account uses that email | The other person has not signed up, or has not confirmed their email | Ask them to sign up and confirm, then share again. |
+| Sharing says no account uses that email | The other person has not signed up yet | Ask them to create an account, then share again. |
 | "That file is larger than 5 MB." | The import limit was reached | Split the file or remove large content, then import again. |
 | An imported Word file lost its tables or pictures | Only text, headings, lists and basic emphasis are imported | This is a known limit (README, section 11). |
 | "Document not available" | You have no access, or the document was deleted | Ask the owner to share it with you again. |

@@ -51,7 +51,7 @@ Everything runs in a web browser. There is nothing to install for the people who
 | Feature | What it means for you |
 | --- | --- |
 | Sign up | Create an account with an email address and a password. |
-| Email confirmation | After signing up you receive an email with a link. You must open that link before you can sign in. This proves the email address is really yours. |
+| Straight in | After signing up you are signed in at once. There is no confirmation email to wait for, so an invited person can start right away. The trade-off: DocSpace does not check that an email address really belongs to the person who typed it. |
 | Sign in / sign out | Your documents are only visible after you sign in. Signing out hides them again on that device. |
 | Profile | You can change the name other people see next to documents you share. Your email address cannot be changed. |
 
@@ -61,7 +61,11 @@ Everything runs in a web browser. There is nothing to install for the people who
 | --- | --- |
 | New document | One click creates an empty page titled "Untitled document". |
 | Title | Click the title at the top of the page to rename the document. |
-| Formatting toolbar | **Bold**, *italic*, underline, strikethrough, three sizes of heading, bulleted lists, numbered lists and quotes. |
+| Formatting toolbar | **Bold**, *italic*, underline, strikethrough, three sizes of heading, bulleted lists, numbered lists, quotes and divider lines. |
+| Fonts | Seven fonts in three groups: professional (Newsreader, IBM Plex Sans, Merriweather), stylized (Playfair Display, IBM Plex Mono) and handwritten (Caveat, Dancing Script). Pick one for selected text, or set one for the whole document. |
+| Text color and highlight | Six text colors and four highlighter colors for selected text. |
+| Page setup | Narrow, normal or wide margins; white, cream, mist or blush paper; and a page border (line, double or bold) in six colors. The page look is saved with the document, so everyone sees the same. |
+| Print | The Print button prints only the page (or saves it as a PDF from the print window), with its margins, paper and border. Anyone who can open the document can print it. |
 | Undo and redo | Step backwards and forwards through your recent changes. |
 | Automatic saving | A moment after you stop typing, your changes are saved. A small status near the top shows "Saving…" and then "Saved". |
 | Leaving safely | If you try to close the page while a change has not finished saving, the browser asks you to confirm first. |
@@ -113,7 +117,7 @@ are read only up to their first 60,000 characters. Each result uses the app's AI
 | Screen | Address | What you see |
 | --- | --- | --- |
 | Welcome page | `/` | A short introduction and buttons to sign in or create an account. |
-| Sign in / Sign up | `/auth` | Email and password form. After signing up, a "check your email" message. |
+| Sign in / Sign up | `/auth` | Email and password form. After signing up you go straight to your documents. |
 | My documents | `/documents` | Every document you own, most recently changed first, with buttons to create a new one, import a file or delete one. |
 | Shared with me | `/shared` | Documents other people shared with you, with who owns each and what you may do. |
 | Document | `/d/<document id>` | The page you write on: title, formatting toolbar, save status and (for the owner) the Share button. |
@@ -122,7 +126,7 @@ are read only up to their first 60,000 characters. Each result uses the app's AI
 A typical first visit:
 
 ```text
-Welcome page -> Sign up -> Confirm email -> Sign in -> My documents
+Welcome page -> Sign up -------------------------------> My documents
                                                          |
                           +------------------------------+-----------------------------+
                           |                              |                             |
@@ -255,7 +259,7 @@ public/                    favicon and robots file
 src/
   routes/
     index.tsx              welcome page
-    auth.tsx               sign in, sign up, "check your email"
+    auth.tsx               sign in, sign up
     _authenticated/        everything that needs a signed-in person
       route.tsx            the sign-in gate
       documents.tsx        My documents

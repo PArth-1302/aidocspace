@@ -34,6 +34,11 @@
 @theme inline {
   --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
   --font-serif: "Newsreader", ui-serif, Georgia, serif;
+  --font-classic: "Merriweather", ui-serif, Georgia, serif;
+  --font-display: "Playfair Display", ui-serif, Georgia, serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-hand: "Caveat", "Segoe Print", cursive;
+  --font-script: "Dancing Script", "Brush Script MT", cursive;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -100,6 +105,21 @@
   --destructive-foreground: oklch(0.985 0.005 85);
   --border: oklch(0.9 0.01 85);
   --highlight: oklch(0.93 0.09 95);
+  /* Text colours, highlights, paper tints and page borders a document can use. */
+  --ink-red: oklch(0.52 0.18 27);
+  --ink-orange: oklch(0.6 0.15 55);
+  --ink-green: oklch(0.47 0.11 155);
+  --ink-blue: oklch(0.47 0.14 255);
+  --ink-purple: oklch(0.47 0.15 305);
+  --ink-gray: oklch(0.56 0.015 262);
+  --ink-gold: oklch(0.68 0.12 85);
+  --mark-yellow: oklch(0.93 0.1 98);
+  --mark-green: oklch(0.92 0.08 150);
+  --mark-blue: oklch(0.92 0.05 240);
+  --mark-pink: oklch(0.92 0.06 350);
+  --paper-cream: oklch(0.972 0.024 90);
+  --paper-mist: oklch(0.972 0.013 240);
+  --paper-blush: oklch(0.972 0.016 20);
   /* Avatar colours for people who are in a document. */
   --presence-1: oklch(0.5 0.1 160);
   --presence-2: oklch(0.55 0.13 40);
@@ -174,7 +194,7 @@
 
 /* Document body typography (the editable page). */
 .doc-content {
-  font-family: var(--font-serif);
+  font-family: inherit;
   font-size: 1.125rem;
   line-height: 1.7;
   color: var(--color-foreground);
@@ -266,4 +286,162 @@
   background-color: var(--highlight);
   border-radius: 2px;
   box-shadow: 0 0 0 2px var(--highlight);
+}
+
+/* Fonts a document or a run of text can use. */
+[data-font="serif"] {
+  font-family: var(--font-serif);
+}
+[data-font="sans"] {
+  font-family: var(--font-sans);
+}
+[data-font="classic"] {
+  font-family: var(--font-classic);
+}
+[data-font="display"] {
+  font-family: var(--font-display);
+}
+[data-font="mono"] {
+  font-family: var(--font-mono);
+}
+[data-font="hand"] {
+  font-family: var(--font-hand);
+}
+[data-font="script"] {
+  font-family: var(--font-script);
+}
+/* Handwriting faces are drawn small, so they get a little more size inside a document. */
+.doc-content [data-font="hand"],
+.doc-content [data-font="script"],
+.doc-page[data-font="hand"] .doc-content,
+.doc-page[data-font="script"] .doc-content {
+  font-size: 1.2em;
+}
+
+.doc-content [data-color="red"] {
+  color: var(--ink-red);
+}
+.doc-content [data-color="orange"] {
+  color: var(--ink-orange);
+}
+.doc-content [data-color="green"] {
+  color: var(--ink-green);
+}
+.doc-content [data-color="blue"] {
+  color: var(--ink-blue);
+}
+.doc-content [data-color="purple"] {
+  color: var(--ink-purple);
+}
+.doc-content [data-color="gray"] {
+  color: var(--ink-gray);
+}
+.doc-content [data-mark] {
+  border-radius: 2px;
+  padding: 0 0.1em;
+  print-color-adjust: exact;
+}
+.doc-content [data-mark="yellow"] {
+  background-color: var(--mark-yellow);
+}
+.doc-content [data-mark="green"] {
+  background-color: var(--mark-green);
+}
+.doc-content [data-mark="blue"] {
+  background-color: var(--mark-blue);
+}
+.doc-content [data-mark="pink"] {
+  background-color: var(--mark-pink);
+}
+
+/* The sheet of paper: margins, paper tint and page border come from the document's settings. */
+.doc-page {
+  --pad-x: 4rem;
+  --pad-y: 4rem;
+  --print-pad: 8mm;
+  --page-border: var(--foreground);
+  background-color: var(--card);
+  border: 1px solid var(--border);
+  padding: 2.5rem 1.5rem;
+}
+@media (min-width: 40rem) {
+  .doc-page {
+    padding: var(--pad-y) var(--pad-x);
+  }
+}
+.doc-page[data-margin="narrow"] {
+  --pad-x: 2rem;
+  --pad-y: 2.5rem;
+  --print-pad: 0mm;
+}
+.doc-page[data-margin="wide"] {
+  --pad-x: 6.5rem;
+  --pad-y: 5.5rem;
+  --print-pad: 18mm;
+}
+.doc-page[data-paper="cream"] {
+  background-color: var(--paper-cream);
+}
+.doc-page[data-paper="mist"] {
+  background-color: var(--paper-mist);
+}
+.doc-page[data-paper="blush"] {
+  background-color: var(--paper-blush);
+}
+.doc-page[data-border-color="gray"] {
+  --page-border: var(--ink-gray);
+}
+.doc-page[data-border-color="blue"] {
+  --page-border: var(--ink-blue);
+}
+.doc-page[data-border-color="green"] {
+  --page-border: var(--ink-green);
+}
+.doc-page[data-border-color="red"] {
+  --page-border: var(--ink-red);
+}
+.doc-page[data-border-color="gold"] {
+  --page-border: var(--ink-gold);
+}
+.doc-page[data-border="line"] {
+  border: 1.5px solid var(--page-border);
+}
+.doc-page[data-border="double"] {
+  border: 5px double var(--page-border);
+}
+.doc-page[data-border="bold"] {
+  border: 3px solid var(--page-border);
+}
+
+/* Printing: only the page itself, with its margins, paper and border on every sheet. */
+@page {
+  margin: 10mm;
+}
+@media print {
+  html,
+  body {
+    background: white;
+  }
+  .doc-page {
+    max-width: none;
+    border-radius: 0;
+    padding: calc(var(--print-pad) + 5mm);
+    box-decoration-break: clone;
+    print-color-adjust: exact;
+  }
+  .doc-page[data-border="plain"] {
+    border: 0;
+  }
+  .doc-content {
+    min-height: 0;
+  }
+  .doc-content h1,
+  .doc-content h2,
+  .doc-content h3 {
+    break-after: avoid;
+  }
+  .doc-content .source-highlight {
+    background: none;
+    box-shadow: none;
+  }
 }

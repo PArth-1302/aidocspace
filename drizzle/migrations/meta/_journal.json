@@ -22,6 +22,13 @@
       "when": 1798286013792,
       "tag": "0002_document_live_updates",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798286920517,
+      "tag": "0003_document_page_settings",
+      "breakpoints": true
     }
   ]
 }

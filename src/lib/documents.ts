@@ -6,6 +6,7 @@ import type { Json } from "@/integrations/supabase/types";
 
 type JsonValue = NonNullable<Json>;
 
+import { parsePageSettings, type PageSettings } from "./formatting";
 import { isShareRole, resolveAccess, type AccessRole, type ShareRole } from "./permissions";
 
 export const UNTITLED = "Untitled document";
@@ -89,6 +90,8 @@ export interface DocumentDetail {
   updatedAt: string;
   ownerName: string;
   access: AccessRole;
+  /** Margins, document font, paper and page border. */
+  page: PageSettings;
 }
 
 /** Null when the document does not exist or the signed-in user may not open it. */
@@ -99,7 +102,7 @@ export function documentQuery(id: string, userId: string) {
       const { data, error } = await supabase
         .from("documents")
         .select(
-          "id, title, content, owner_id, updated_at, owner:profiles!documents_owner_id_fkey(display_name, email)",
+          "id, title, content, page_settings, owner_id, updated_at, owner:profiles!documents_owner_id_fkey(display_name, email)",
         )
         .eq("id", id)
         .maybeSingle();
@@ -127,6 +130,7 @@ export function documentQuery(id: string, userId: string) {
         updatedAt: data.updated_at,
         ownerName: data.owner.display_name || data.owner.email,
         access,
+        page: parsePageSettings(data.page_settings),
       };
     },
   });
@@ -156,6 +160,7 @@ export async function deleteDocument(id: string): Promise<void> {
 export interface DocumentPatch {
   title?: string;
   content?: JSONContent;
+  page?: PageSettings;
 }
 
 export type SaveResult = { ok: true; updatedAt: string } | { ok: false };
@@ -169,7 +174,8 @@ export async function saveDocument(
   patch: DocumentPatch,
   expectedUpdatedAt: string | null,
 ): Promise<SaveResult> {
-  const update: { title?: string; content?: JsonValue } = {};
+  const update: { title?: string; content?: JsonValue; page_settings?: JsonValue } = {};
+  if (patch.page !== undefined) update.page_settings = { ...patch.page };
   if (patch.title !== undefined) update.title = patch.title;
   if (patch.content !== undefined) update.content = patch.content as JsonValue;
 

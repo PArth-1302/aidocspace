@@ -60,6 +60,7 @@ export type Database = {
           created_at: string
           id: string
           owner_id: string
+          page_settings: NonNullable<Json>
           title: string
           updated_at: string
         }
@@ -69,6 +70,7 @@ export type Database = {
           created_at?: string
           id?: string
           owner_id?: string
+          page_settings?: NonNullable<Json>
           title?: string
           updated_at?: string
         }
@@ -77,6 +79,7 @@ export type Database = {
           created_at?: string
           id?: string
           owner_id?: string
+          page_settings?: NonNullable<Json>
           title?: string
           updated_at?: string
         }
