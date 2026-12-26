@@ -4,7 +4,7 @@ import { FileText } from "lucide-react";
 import type { ReactNode } from "react";
 
 const columns =
-  "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 sm:grid-cols-[minmax(0,1fr)_11rem_8rem_2rem]";
+  "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 sm:grid-cols-[minmax(0,1fr)_11rem_11rem_2rem]";
 
 export function DocumentList({
   detailHeading,

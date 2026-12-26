@@ -4,6 +4,8 @@ import type { JSONContent } from "@tiptap/core";
 import { supabase } from "@/integrations/supabase/client";
 import type { Json } from "@/integrations/supabase/types";
 
+type JsonValue = NonNullable<Json>;
+
 import { isShareRole, resolveAccess, type AccessRole, type ShareRole } from "./permissions";
 
 export const UNTITLED = "Untitled document";
@@ -138,7 +140,7 @@ export async function createDocument(input?: {
     .from("documents")
     .insert({
       title: input?.title?.trim() || UNTITLED,
-      content: (input?.content ?? EMPTY_DOCUMENT) as Json,
+      content: (input?.content ?? EMPTY_DOCUMENT) as JsonValue,
     })
     .select("id")
     .single();
@@ -167,9 +169,9 @@ export async function saveDocument(
   patch: DocumentPatch,
   expectedUpdatedAt: string | null,
 ): Promise<SaveResult> {
-  const update: { title?: string; content?: Json } = {};
+  const update: { title?: string; content?: JsonValue } = {};
   if (patch.title !== undefined) update.title = patch.title;
-  if (patch.content !== undefined) update.content = patch.content as Json;
+  if (patch.content !== undefined) update.content = patch.content as JsonValue;
 
   let query = supabase.from("documents").update(update).eq("id", id);
   if (expectedUpdatedAt) query = query.eq("updated_at", expectedUpdatedAt);

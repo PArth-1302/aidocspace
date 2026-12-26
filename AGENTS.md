@@ -28,3 +28,12 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- Document access is enforced by row-level security; `src/lib/permissions.ts` only mirrors it for the UI. Why: the screen must never be the only guard.
+- Browser code reads and writes through the Lovable Cloud client in `src/lib/*.ts`; no server functions unless a secret is needed. Why: RLS already scopes every request to the signed-in user.
+- Policies that need another table call the security-definer helpers (`owned_document_ids`, `shared_document_ids`, `editable_document_ids`, `related_user_ids`). Why: direct cross-table subqueries recurse.
+- Shares are created only through the `share_document` function. Why: it checks ownership before resolving an email.
+- Document saves go through `useDocumentSaver`, which sends the last seen `updated_at`. Why: a save must not silently overwrite a newer version.
+- Imported files become HTML, then TipTap JSON via `htmlToDocument` with the editor's own extensions. Why: only supported formatting survives, so no unsafe markup is stored.
