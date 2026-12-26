@@ -120,8 +120,8 @@ To stop the application later, click the terminal window and press `Ctrl` + `C`.
 3. You land on **My documents**, which is empty the first time.
 4. Create a new document, type a title, and write something. Try the formatting buttons.
    Watch the status near the top change to "Saved".
-7. Reload the page. Your text is still there.
-8. Go back to My documents and import a `.txt`, `.md` or `.docx` file from your computer. It
+5. Reload the page. Your text is still there.
+6. Go back to My documents and import a `.txt`, `.md` or `.docx` file from your computer. It
    opens as a new document.
 
 ---
