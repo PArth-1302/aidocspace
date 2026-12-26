@@ -21,6 +21,7 @@ export const documentKeys = {
   shared: (userId: string) => ["documents", "shared", userId] as const,
   detail: (id: string, userId: string) => ["documents", "detail", id, userId] as const,
   shares: (id: string) => ["documents", "shares", id] as const,
+  invites: (id: string) => ["documents", "invites", id] as const,
 };
 
 export interface OwnedDocument {
@@ -216,7 +217,39 @@ export function documentSharesQuery(documentId: string) {
   });
 }
 
-export type ShareOutcome = "shared" | "not_found" | "self";
+/** Someone invited by email who has not signed up yet. Only the owner can see these. */
+export interface DocumentInvite {
+  id: string;
+  role: ShareRole;
+  email: string;
+}
+
+export function documentInvitesQuery(documentId: string) {
+  return queryOptions({
+    queryKey: documentKeys.invites(documentId),
+    queryFn: async (): Promise<DocumentInvite[]> => {
+      const { data, error } = await supabase
+        .from("document_invites")
+        .select("id, role, email, created_at")
+        .eq("document_id", documentId)
+        .order("created_at")
+        .order("id");
+      if (error) throw error;
+      return data.map((row) => ({
+        id: row.id,
+        role: isShareRole(row.role) ? row.role : "viewer",
+        email: row.email,
+      }));
+    },
+  });
+}
+
+const SHARE_OUTCOMES = ["shared", "invited", "self", "invalid", "limit"] as const;
+/**
+ * shared: an existing account got access. invited: no account uses that email yet, so the
+ * access waits for them and starts when they sign up.
+ */
+export type ShareOutcome = (typeof SHARE_OUTCOMES)[number];
 
 export async function shareDocument(
   documentId: string,
@@ -229,7 +262,19 @@ export async function shareDocument(
     _role: role,
   });
   if (error) throw error;
-  return data === "shared" || data === "self" ? data : "not_found";
+  const outcome = SHARE_OUTCOMES.find((value) => value === data);
+  if (!outcome) throw new Error("Unexpected sharing result");
+  return outcome;
+}
+
+export async function updateInviteRole(inviteId: string, role: ShareRole): Promise<void> {
+  const { error } = await supabase.from("document_invites").update({ role }).eq("id", inviteId);
+  if (error) throw error;
+}
+
+export async function removeInvite(inviteId: string): Promise<void> {
+  const { error } = await supabase.from("document_invites").delete().eq("id", inviteId);
+  if (error) throw error;
 }
 
 export async function updateShareRole(shareId: string, role: ShareRole): Promise<void> {

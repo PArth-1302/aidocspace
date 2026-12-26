@@ -14,6 +14,39 @@ export type Database = {
   }
   public: {
     Tables: {
+      document_invites: {
+        Row: {
+          created_at: string
+          document_id: string
+          email: string
+          id: string
+          role: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          document_id: string
+          email: string
+          id?: string
+          role?: string
+        }
+        Update: {
+          created_at?: string
+          document_id?: string
+          email?: string
+          id?: string
+          role?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "document_invites_document_id_fkey"
+            columns: ["document_id"]
+            isOneToOne: false
+            referencedRelation: "documents"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       document_shares: {
         Row: {
           created_at: string
@@ -120,6 +153,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      claim_document_invites: {
+        Args: { _email: string; _user_id: string }
+        Returns: undefined
+      }
       editable_document_ids: {
         Args: Record<PropertyKey, never>
         Returns: string[]

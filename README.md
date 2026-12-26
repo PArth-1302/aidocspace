@@ -92,8 +92,9 @@ Everything runs in a web browser. There is nothing to install for the people who
 | Shared with me | Documents other people shared with you appear in their own list, separate from your own. |
 | Leave a document | If someone shared a document with you and you no longer want it, you can remove yourself. |
 
-The person you share with must already have a DocSpace account. If they do not, DocSpace tells
-you so and asks you to invite them to sign up first.
+You can invite any email address. If that person has no DocSpace account yet, they are listed as
+"Pending" in the Share window, and the document opens for them as soon as they sign up with that
+email address. DocSpace does not send them an email, so tell them yourself.
 
 ---
 
@@ -338,7 +339,8 @@ repository's test command.
 These were left out on purpose to keep the project focused:
 
 - No live cursors or letter-by-letter co-editing (see section 6 for what happens instead).
-- You can only share with people who already have an account; there are no invitation emails.
+- There are no invitation emails: someone invited before they have an account must be told to
+  sign up with the invited email address.
 - No "forgot password" screen.
 - `.docx` import keeps text, headings, lists and basic emphasis; tables, images and layout are
   dropped.

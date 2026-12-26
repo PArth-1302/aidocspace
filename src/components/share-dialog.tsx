@@ -22,10 +22,13 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import {
+  documentInvitesQuery,
   documentKeys,
   documentSharesQuery,
+  removeInvite,
   removeShare,
   shareDocument,
+  updateInviteRole,
   updateShareRole,
 } from "@/lib/documents";
 import { isShareRole, roleLabels, type ShareRole } from "@/lib/permissions";
@@ -67,27 +70,42 @@ export function ShareDialog({
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<ShareRole>("editor");
   const [message, setMessage] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const shares = useQuery({ ...documentSharesQuery(documentId), enabled: open });
+  const invites = useQuery({ ...documentInvitesQuery(documentId), enabled: open });
 
   const refresh = () =>
     Promise.all([
       queryClient.invalidateQueries({ queryKey: documentKeys.shares(documentId) }),
+      queryClient.invalidateQueries({ queryKey: documentKeys.invites(documentId) }),
       queryClient.invalidateQueries({ queryKey: ["documents", "mine"] }),
     ]);
 
   const invite = useMutation({
     mutationFn: () => shareDocument(documentId, email.trim(), role),
     onSuccess: async (outcome) => {
-      if (outcome === "not_found") {
-        setMessage("No DocSpace account uses that email yet. Ask them to sign up first.");
-        return;
-      }
+      const address = email.trim();
       if (outcome === "self") {
         setMessage("You already own this document.");
         return;
       }
+      if (outcome === "invalid") {
+        setMessage("That does not look like an email address.");
+        return;
+      }
+      if (outcome === "limit") {
+        setMessage("This document has too many pending invites. Remove one first.");
+        return;
+      }
       setMessage(null);
-      toast.success(`Shared with ${email.trim()}`);
+      if (outcome === "invited") {
+        setNotice(
+          `${address} is invited. DocSpace does not email them, so let them know: the document opens for them as soon as they sign up with this address.`,
+        );
+      } else {
+        setNotice(null);
+        toast.success(`Shared with ${address}`);
+      }
       setEmail("");
       await refresh();
     },
@@ -100,6 +118,18 @@ export function ShareDialog({
     onSettled: refresh,
   });
 
+  const changeInviteRole = useMutation({
+    mutationFn: (input: { id: string; role: ShareRole }) => updateInviteRole(input.id, input.role),
+    onError: () => toast.error("Could not change access."),
+    onSettled: refresh,
+  });
+
+  const cancelInvite = useMutation({
+    mutationFn: removeInvite,
+    onError: () => toast.error("Could not remove the invite."),
+    onSettled: refresh,
+  });
+
   const remove = useMutation({
     mutationFn: removeShare,
     onError: () => toast.error("Could not remove access."),
@@ -109,6 +139,7 @@ export function ShareDialog({
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
     setMessage(null);
+    setNotice(null);
     if (email.trim()) invite.mutate();
   }
 
@@ -126,7 +157,8 @@ export function ShareDialog({
             Share “{documentTitle}”
           </DialogTitle>
           <DialogDescription>
-            Invite someone who already has a DocSpace account by their email address.
+            Invite anyone by email. People without a DocSpace account get access when they sign
+            up with that address.
           </DialogDescription>
         </DialogHeader>
 
@@ -150,6 +182,11 @@ export function ShareDialog({
           {message && (
             <p role="alert" className="text-sm text-destructive">
               {message}
+            </p>
+          )}
+          {notice && (
+            <p role="status" className="text-sm text-muted-foreground">
+              {notice}
             </p>
           )}
         </form>
@@ -187,8 +224,32 @@ export function ShareDialog({
                 </Button>
               </li>
             ))}
+            {invites.data?.map((pending) => (
+              <li key={pending.id} className="flex items-center gap-2 py-2">
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-medium">{pending.email}</span>
+                  <span className="block truncate text-xs text-muted-foreground">
+                    Pending — has not signed up yet
+                  </span>
+                </span>
+                <RoleSelect
+                  value={pending.role}
+                  label={`Access for ${pending.email}`}
+                  onChange={(next) => changeInviteRole.mutate({ id: pending.id, role: next })}
+                />
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label={`Remove invite for ${pending.email}`}
+                  title="Remove invite"
+                  onClick={() => cancelInvite.mutate(pending.id)}
+                >
+                  <X aria-hidden="true" />
+                </Button>
+              </li>
+            ))}
           </ul>
-          {shares.isError && (
+          {(shares.isError || invites.isError) && (
             <p className="mt-2 text-sm text-destructive">Could not load who has access.</p>
           )}
         </div>

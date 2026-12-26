@@ -147,8 +147,8 @@ Sharing needs two people. You can play both on one computer.
 9. As the second person, reload. The document is gone from Shared with me, and its link shows
    "Document not available".
 
-If you type an email address that has no DocSpace account, the Share window tells you that the
-person needs to sign up first. That is expected.
+If you type an email address that has no DocSpace account, the Share window lists it as
+"Pending". Sign up with that address and the document is already under Shared with me.
 
 ---
 
@@ -228,6 +228,7 @@ The database structure and every access rule are recorded as two files, applied 
 | `drizzle/migrations/0001_lock_down_table_privileges.sql` | Removes all default permissions and grants back only what is needed, so a document's owner and a profile's email cannot be changed. |
 | `drizzle/migrations/0002_document_live_updates.sql` | Live updates: tells everyone who has a document open that it changed, and lets only people with access listen. |
 | `drizzle/migrations/0003_document_page_settings.sql` | Lets each document remember its page look (margins, font, paper, border). |
+| `drizzle/migrations/0004_pending_document_invites.sql` | Lets an owner invite an email address that has no account yet; the invite becomes access when that person signs up. |
 
 **Changing the database.** Changes are made from inside the Lovable project, which writes a new
 migration file and applies it to the backend. Do not edit the existing migration files by hand,
