@@ -36,8 +36,9 @@ To install and run the application yourself, follow the separate step-by-step gu
   automatically; there is no Save button to remember.
 - You can bring in a file you already have (a text file, a Markdown file or a Word document)
   and continue editing it in DocSpace.
-- You can share any of your documents with another person by typing their email address, and
-  choose whether they may only **read** it or also **edit** it.
+- You can share any of your documents with another person by inviting their email address and
+  sending them a private invite link, and choose whether they may only **read** it or also
+  **edit** it.
 - You can change that choice, or take access away again, at any time.
 
 Everything runs in a web browser. There is nothing to install for the people who use it.
@@ -85,18 +86,18 @@ Everything runs in a web browser. There is nothing to install for the people who
 
 | Feature | What it means for you |
 | --- | --- |
-| Share by email | Open a document you own, choose **Share**, and type the other person's email address. |
+| Share by email | Open a document you own, choose **Share**, type the other person's email address, then **Copy link** and send them the invite link. |
 | Two levels of access | **Can view** (read only) or **Can edit** (read and change the title and text). |
 | Change access | Switch a person between "Can view" and "Can edit" at any time. |
 | Remove access | Remove a person and the document disappears from their list straight away; their old link stops working too. |
 | Shared with me | Documents other people shared with you appear in their own list, separate from your own. |
 | Leave a document | If someone shared a document with you and you no longer want it, you can remove yourself. |
 
-You can invite any email address. If that person has no DocSpace account yet, they are listed as
-"Pending" in the Share window with a **Copy link** button. Send them that private invite link
-yourself (DocSpace does not email it): when they open it and sign in or sign up, the document
-opens for them with the access you chose. The link works once. Signing up with the invited email
-address alone does not give access, because DocSpace does not check who owns an email address.
+You can invite any email address. The person is listed as "Pending" in the Share window with a
+**Copy link** button. Send them that private invite link yourself (DocSpace does not email it):
+when they open it and sign in or sign up, the document opens for them with the access you chose.
+The link works once. The email address is only a label: typing or owning a matching address
+never gives access, because DocSpace does not check who owns an email address.
 
 ---
 
@@ -178,8 +179,9 @@ person:
   title and the text can be changed. The owner of a document cannot be changed by anyone.
 - A person's email address cannot be edited, so nobody can pretend to be the person a document
   was shared with.
-- Sharing looks up the other person by email **after** checking that you own the document, and
-  only answers "shared", "no such account" or "that is you". It never hands out a list of users.
+- Sharing checks that you own the document, then creates a private one-time invite link. It
+  never matches an email address to an account, so it cannot reveal who has an account and
+  cannot hand a document to someone who merely registered that address.
 - Passwords are handled by the account service and are never stored in a readable form or seen
   by the application.
 
@@ -239,7 +241,8 @@ Design decisions worth knowing:
   (`owned_document_ids`, `shared_document_ids`, `editable_document_ids`, `related_user_ids`)
   to avoid policies calling each other in a loop.
 - **Shares are created only through the `share_document` database function**, which checks
-  ownership before resolving an email address.
+  ownership and creates a pending invite; `accept_document_invite` turns the invite's secret
+  link into access.
 - **Saves go through `useDocumentSaver`**, which waits 800 ms after the last keystroke, sends
   saves one after another, and includes the last seen `updated_at` so a newer version is never
   silently overwritten.

@@ -114,7 +114,7 @@ export function ShareDialog({
         );
       } else {
         setNotice(null);
-        toast.success(`Shared with ${address}`);
+        toast.success(`Access updated for ${address}`);
       }
       setEmail("");
       await refresh();
@@ -167,8 +167,8 @@ export function ShareDialog({
             Share “{documentTitle}”
           </DialogTitle>
           <DialogDescription>
-            Invite anyone by email. People without a DocSpace account get a private invite link
-            that you send them; it works once.
+            Invite anyone by email. Each person gets a private invite link that you send them
+            yourself; it works once.
           </DialogDescription>
         </DialogHeader>
 

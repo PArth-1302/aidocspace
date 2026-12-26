@@ -266,8 +266,8 @@ export async function acceptInvite(token: string): Promise<string | null> {
 
 const SHARE_OUTCOMES = ["shared", "invited", "self", "invalid", "limit"] as const;
 /**
- * shared: an existing account got access. invited: no account uses that email yet, so the
- * access waits until someone opens the invite link.
+ * shared: someone who already had access got the new role. invited: the access waits until
+ * someone opens the invite link; an email address is never matched to an account.
  */
 export type ShareOutcome = (typeof SHARE_OUTCOMES)[number];
 

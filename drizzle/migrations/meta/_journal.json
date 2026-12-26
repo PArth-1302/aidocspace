@@ -43,6 +43,13 @@
       "when": 1798289162462,
       "tag": "0005_invite_links_replace_email_claim",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798289393660,
+      "tag": "0006_share_by_invite_link_only",
+      "breakpoints": true
     }
   ]
 }

@@ -134,10 +134,10 @@ Sharing needs two people. You can play both on one computer.
    section 4. An easy way to stay signed in to both at once is to use a normal browser window
    for the first account and a private (incognito) window for the second.
 2. As the first person, open a document and choose **Share**.
-3. Type the second person's email address, leave the access as **Can edit**, and confirm.
-   Their name appears in the list of people with access.
-4. As the second person, open **Shared with me**. The document is listed. Open it and change
-   some text; it saves.
+3. Type the second person's email address, leave the access as **Can edit**, and choose
+   **Invite**. They are listed as "Pending". Choose **Copy link**.
+4. As the second person, paste the invite link into the address bar. The document opens, and it
+   is now listed under **Shared with me**. Change some text; it saves.
 5. As the first person, wait about ten seconds with the document open. The other person's
    change appears.
 6. As the first person, open Share again and switch the second person to **Can view**.
@@ -147,8 +147,8 @@ Sharing needs two people. You can play both on one computer.
 9. As the second person, reload. The document is gone from Shared with me, and its link shows
    "Document not available".
 
-If you type an email address that has no DocSpace account, the Share window lists it as
-"Pending". Sign up with that address and the document is already under Shared with me.
+Someone without an account can use the same invite link: it asks them to sign up first and then
+opens the document. Each link works once, and the email address alone never gives access.
 
 ---
 
@@ -230,6 +230,7 @@ The database structure and every access rule are recorded as two files, applied 
 | `drizzle/migrations/0003_document_page_settings.sql` | Lets each document remember its page look (margins, font, paper, border). |
 | `drizzle/migrations/0004_pending_document_invites.sql` | Lets an owner invite an email address that has no account yet; the invite waits as pending. |
 | `drizzle/migrations/0005_invite_links_replace_email_claim.sql` | Gives every pending invite a private one-time link; access now comes from opening that link, never from the email typed at sign-up. |
+| `drizzle/migrations/0006_share_by_invite_link_only.sql` | Sharing always creates an invite link, also for addresses that already have an account. |
 
 **Changing the database.** Changes are made from inside the Lovable project, which writes a new
 migration file and applies it to the backend. Do not edit the existing migration files by hand,

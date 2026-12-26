@@ -38,7 +38,7 @@ function SharedWithMe() {
       {documents.length === 0 ? (
         <EmptyState
           title="Nothing shared yet"
-          body="When someone shares a document with your email address, it will appear here."
+          body="When you open an invite link someone sent you, the document will appear here."
         />
       ) : (
         <DocumentList detailHeading="Owner">
