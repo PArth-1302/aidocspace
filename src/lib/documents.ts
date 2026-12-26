@@ -15,6 +15,11 @@ export const EMPTY_DOCUMENT: JSONContent = { type: "doc", content: [{ type: "par
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const isDocumentId = (value: string) => UUID.test(value);
 
+const INVITE_TOKEN = /^[0-9a-f]{64}$/;
+/** The private code at the end of an invite link. */
+export const isInviteToken = (value: unknown): value is string =>
+  typeof value === "string" && INVITE_TOKEN.test(value);
+
 export const documentKeys = {
   all: ["documents"] as const,
   mine: (userId: string) => ["documents", "mine", userId] as const,
@@ -217,11 +222,13 @@ export function documentSharesQuery(documentId: string) {
   });
 }
 
-/** Someone invited by email who has not signed up yet. Only the owner can see these. */
+/** Someone invited by email who has not opened their invite link yet. Only the owner can see these. */
 export interface DocumentInvite {
   id: string;
   role: ShareRole;
   email: string;
+  /** Private code for the invite link; whoever opens the link signed in gets the access. */
+  token: string;
 }
 
 export function documentInvitesQuery(documentId: string) {
@@ -230,7 +237,7 @@ export function documentInvitesQuery(documentId: string) {
     queryFn: async (): Promise<DocumentInvite[]> => {
       const { data, error } = await supabase
         .from("document_invites")
-        .select("id, role, email, created_at")
+        .select("id, role, email, token, created_at")
         .eq("document_id", documentId)
         .order("created_at")
         .order("id");
@@ -239,15 +246,28 @@ export function documentInvitesQuery(documentId: string) {
         id: row.id,
         role: isShareRole(row.role) ? row.role : "viewer",
         email: row.email,
+        token: row.token,
       }));
     },
   });
 }
 
+/**
+ * Uses an invite link for the signed-in user. Returns the document it opens, or null when the
+ * link was already used, removed or never existed. An email address alone never grants access,
+ * because sign-up does not check that an address belongs to the person typing it.
+ */
+export async function acceptInvite(token: string): Promise<string | null> {
+  if (!isInviteToken(token)) return null;
+  const { data, error } = await supabase.rpc("accept_document_invite", { _token: token });
+  if (error) throw error;
+  return typeof data === "string" ? data : null;
+}
+
 const SHARE_OUTCOMES = ["shared", "invited", "self", "invalid", "limit"] as const;
 /**
  * shared: an existing account got access. invited: no account uses that email yet, so the
- * access waits for them and starts when they sign up.
+ * access waits until someone opens the invite link.
  */
 export type ShareOutcome = (typeof SHARE_OUTCOMES)[number];
 

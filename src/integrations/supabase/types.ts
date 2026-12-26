@@ -21,6 +21,7 @@ export type Database = {
           email: string
           id: string
           role: string
+          token: string
         }
         ComputedFields: never
         Insert: {
@@ -29,6 +30,7 @@ export type Database = {
           email: string
           id?: string
           role?: string
+          token?: string
         }
         Update: {
           created_at?: string
@@ -36,6 +38,7 @@ export type Database = {
           email?: string
           id?: string
           role?: string
+          token?: string
         }
         Relationships: [
           {
@@ -153,10 +156,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      claim_document_invites: {
-        Args: { _email: string; _user_id: string }
-        Returns: undefined
-      }
+      accept_document_invite: { Args: { _token: string }; Returns: string }
       editable_document_ids: {
         Args: Record<PropertyKey, never>
         Returns: string[]

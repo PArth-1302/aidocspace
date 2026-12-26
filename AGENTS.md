@@ -34,7 +34,7 @@ use the editor.
 - Document access is enforced by row-level security; `src/lib/permissions.ts` only mirrors it for the UI. Why: the screen must never be the only guard.
 - Browser code reads and writes through the Lovable Cloud client in `src/lib/*.ts`; no server functions unless a secret is needed. Why: RLS already scopes every request to the signed-in user.
 - Policies that need another table call the security-definer helpers (`owned_document_ids`, `shared_document_ids`, `editable_document_ids`, `related_user_ids`). Why: direct cross-table subqueries recurse.
-- Shares and pending invites are created only through the `share_document` function; invites become shares in the sign-up triggers. Why: it checks ownership before resolving an email.
+- Shares and pending invites are created only through the `share_document` function; a pending invite becomes a share only through `accept_document_invite` with its secret token, never from a sign-up email. Why: sign-up emails are unverified, so an address proves nothing.
 - Document saves go through `useDocumentSaver`, which sends the last seen `updated_at`. Why: a save must not silently overwrite a newer version.
 - Imported files become HTML, then TipTap JSON via `htmlToDocument` with the editor's own extensions. Why: only supported formatting survives, so no unsafe markup is stored.
 - New tables start with `REVOKE ALL ... FROM PUBLIC, anon, authenticated`, then grant only the needed columns. Why: default privileges give those roles full table access, which makes column grants meaningless.

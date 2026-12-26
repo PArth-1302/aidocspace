@@ -1,18 +1,24 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { MailCheck } from "lucide-react";
-import { useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 
 import { Brand } from "@/components/brand";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
+import { isInviteToken } from "@/lib/documents";
 
 type Mode = "signin" | "signup";
 
 export const Route = createFileRoute("/auth")({
-  validateSearch: (search: Record<string, unknown>): { mode?: Mode } =>
-    search["mode"] === "signup" ? { mode: "signup" } : {},
+  validateSearch: (search: Record<string, unknown>): { mode?: Mode; invite?: string } => {
+    const invite = search["invite"];
+    return {
+      ...(search["mode"] === "signup" ? { mode: "signup" as const } : {}),
+      ...(isInviteToken(invite) ? { invite } : {}),
+    };
+  },
   head: () => ({
     meta: [
       { title: "Sign in — DocSpace" },
@@ -42,6 +48,7 @@ function AuthPage() {
   const search = Route.useSearch();
   const navigate = useNavigate();
   const mode: Mode = search.mode ?? "signin";
+  const invite = search.invite;
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -49,12 +56,21 @@ function AuthPage() {
   const [busy, setBusy] = useState(false);
   const [confirmEmail, setConfirmEmail] = useState<string | null>(null);
 
-  // Someone who is already signed in goes straight to their documents.
+  // After signing in, an invite link is used first; otherwise people land on their documents.
+  const goOn = useCallback(
+    () =>
+      invite
+        ? navigate({ to: "/invite/$token", params: { token: invite }, replace: true })
+        : navigate({ to: "/documents", replace: true }),
+    [navigate, invite],
+  );
+
+  // Someone who is already signed in goes straight on.
   useEffect(() => {
     void supabase.auth.getSession().then(({ data }) => {
-      if (data.session) void navigate({ to: "/documents", replace: true });
+      if (data.session) void goOn();
     });
-  }, [navigate]);
+  }, [goOn]);
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
@@ -82,7 +98,7 @@ function AuthPage() {
         });
         if (signInError) throw signInError;
       }
-      await navigate({ to: "/documents", replace: true });
+      await goOn();
     } catch (caught) {
       setError(friendlyError(caught instanceof Error ? caught.message : "Something went wrong."));
     } finally {
@@ -117,9 +133,13 @@ function AuthPage() {
               {mode === "signup" ? "Create your account" : "Welcome back"}
             </h1>
             <p className="mt-1 text-sm text-muted-foreground">
-              {mode === "signup"
-                ? "Start writing and sharing in a minute."
-                : "Sign in to get back to your documents."}
+              {invite
+                ? mode === "signup"
+                  ? "Create an account to open the document you were invited to."
+                  : "Sign in to open the document you were invited to."
+                : mode === "signup"
+                  ? "Start writing and sharing in a minute."
+                  : "Sign in to get back to your documents."}
             </p>
 
             <form onSubmit={handleSubmit} className="mt-6 space-y-4">
@@ -178,7 +198,10 @@ function AuthPage() {
               {mode === "signup" ? "Already have an account? " : "New to DocSpace? "}
               <Link
                 to="/auth"
-                search={mode === "signup" ? {} : { mode: "signup" }}
+                search={{
+                  ...(mode === "signup" ? {} : { mode: "signup" as const }),
+                  ...(invite ? { invite } : {}),
+                }}
                 onClick={() => setError(null)}
                 className="font-medium text-primary underline-offset-4 hover:underline"
               >

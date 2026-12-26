@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { isInviteToken } from "@/lib/documents";
 import { canDelete, canEdit, canShare, canView, resolveAccess } from "@/lib/permissions";
 
 const owner = "user-owner";
@@ -48,5 +49,15 @@ describe("document access", () => {
       false,
       false,
     ]);
+  });
+});
+
+describe("invite links", () => {
+  it("accepts only the 64-character private code, never an email address", () => {
+    expect(isInviteToken("a".repeat(64))).toBe(true);
+    expect(isInviteToken("someone@example.com")).toBe(false);
+    expect(isInviteToken("a".repeat(63))).toBe(false);
+    expect(isInviteToken("A".repeat(64))).toBe(false);
+    expect(isInviteToken(undefined)).toBe(false);
   });
 });

@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { UserPlus, X } from "lucide-react";
+import { Link2, UserPlus, X } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
@@ -32,6 +32,16 @@ import {
   updateShareRole,
 } from "@/lib/documents";
 import { isShareRole, roleLabels, type ShareRole } from "@/lib/permissions";
+
+async function copyInviteLink(token: string) {
+  const link = `${window.location.origin}/invite/${token}`;
+  try {
+    await navigator.clipboard.writeText(link);
+    toast.success("Invite link copied. Send it to them yourself.");
+  } catch {
+    toast.message("Copy this invite link and send it to them", { description: link });
+  }
+}
 
 function RoleSelect({
   value,
@@ -100,7 +110,7 @@ export function ShareDialog({
       setMessage(null);
       if (outcome === "invited") {
         setNotice(
-          `${address} is invited. DocSpace does not email them, so let them know: the document opens for them as soon as they sign up with this address.`,
+          `${address} is invited. DocSpace does not email them: copy the invite link below and send it to them. The document opens when they follow the link and sign in.`,
         );
       } else {
         setNotice(null);
@@ -157,8 +167,8 @@ export function ShareDialog({
             Share “{documentTitle}”
           </DialogTitle>
           <DialogDescription>
-            Invite anyone by email. People without a DocSpace account get access when they sign
-            up with that address.
+            Invite anyone by email. People without a DocSpace account get a private invite link
+            that you send them; it works once.
           </DialogDescription>
         </DialogHeader>
 
@@ -229,9 +239,18 @@ export function ShareDialog({
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-medium">{pending.email}</span>
                   <span className="block truncate text-xs text-muted-foreground">
-                    Pending — has not signed up yet
+                    Pending — waiting for them to open the invite link
                   </span>
                 </span>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  aria-label={`Copy invite link for ${pending.email}`}
+                  onClick={() => void copyInviteLink(pending.token)}
+                >
+                  <Link2 aria-hidden="true" />
+                  Copy link
+                </Button>
                 <RoleSelect
                   value={pending.role}
                   label={`Access for ${pending.email}`}

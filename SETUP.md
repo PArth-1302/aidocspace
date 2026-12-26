@@ -228,7 +228,8 @@ The database structure and every access rule are recorded as two files, applied 
 | `drizzle/migrations/0001_lock_down_table_privileges.sql` | Removes all default permissions and grants back only what is needed, so a document's owner and a profile's email cannot be changed. |
 | `drizzle/migrations/0002_document_live_updates.sql` | Live updates: tells everyone who has a document open that it changed, and lets only people with access listen. |
 | `drizzle/migrations/0003_document_page_settings.sql` | Lets each document remember its page look (margins, font, paper, border). |
-| `drizzle/migrations/0004_pending_document_invites.sql` | Lets an owner invite an email address that has no account yet; the invite becomes access when that person signs up. |
+| `drizzle/migrations/0004_pending_document_invites.sql` | Lets an owner invite an email address that has no account yet; the invite waits as pending. |
+| `drizzle/migrations/0005_invite_links_replace_email_claim.sql` | Gives every pending invite a private one-time link; access now comes from opening that link, never from the email typed at sign-up. |
 
 **Changing the database.** Changes are made from inside the Lovable project, which writes a new
 migration file and applies it to the backend. Do not edit the existing migration files by hand,

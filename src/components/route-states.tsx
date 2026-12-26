@@ -45,3 +45,20 @@ export function DocumentNotFound() {
     </div>
   );
 }
+
+export function InviteNotFound() {
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-background px-4">
+      <div className="max-w-md text-center">
+        <h1 className="font-serif text-2xl font-medium">This invite link no longer works</h1>
+        <p className="mt-2 text-sm text-muted-foreground">
+          It was already used or the owner removed it. Ask them to share the document with you
+          again.
+        </p>
+        <Button asChild className="mt-6">
+          <Link to="/documents">Go to my documents</Link>
+        </Button>
+      </div>
+    </div>
+  );
+}

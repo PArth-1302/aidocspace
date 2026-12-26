@@ -93,8 +93,10 @@ Everything runs in a web browser. There is nothing to install for the people who
 | Leave a document | If someone shared a document with you and you no longer want it, you can remove yourself. |
 
 You can invite any email address. If that person has no DocSpace account yet, they are listed as
-"Pending" in the Share window, and the document opens for them as soon as they sign up with that
-email address. DocSpace does not send them an email, so tell them yourself.
+"Pending" in the Share window with a **Copy link** button. Send them that private invite link
+yourself (DocSpace does not email it): when they open it and sign in or sign up, the document
+opens for them with the access you chose. The link works once. Signing up with the invited email
+address alone does not give access, because DocSpace does not check who owns an email address.
 
 ---
 
@@ -339,8 +341,8 @@ repository's test command.
 These were left out on purpose to keep the project focused:
 
 - No live cursors or letter-by-letter co-editing (see section 6 for what happens instead).
-- There are no invitation emails: someone invited before they have an account must be told to
-  sign up with the invited email address.
+- There are no invitation emails: someone invited before they have an account must be sent their
+  invite link by the owner.
 - No "forgot password" screen.
 - `.docx` import keeps text, headings, lists and basic emphasis; tables, images and layout are
   dropped.
