@@ -39,4 +39,5 @@ use the editor.
 - Imported files become HTML, then TipTap JSON via `htmlToDocument` with the editor's own extensions. Why: only supported formatting survives, so no unsafe markup is stored.
 - New tables start with `REVOKE ALL ... FROM PUBLIC, anon, authenticated`, then grant only the needed columns. Why: default privileges give those roles full table access, which makes column grants meaningless.
 - AI features call the Lovable AI Gateway from `src/lib/insights.server.ts` behind `requireSupabaseAuth` server functions that read the document as the caller. Why: the key stays on the server and RLS decides whose documents the AI may read.
+- Live updates use one private Realtime topic per document (`document:<id>`): database triggers ring it with a data-free event, the page re-reads through RLS, and presence is the only thing a browser may send. Why: document text never travels outside RLS-checked reads.
 - Assistant results use query keys starting with `"insights"` and are excluded from blanket invalidation. Why: each refetch is a paid AI request, so they are remade only when the user asks.

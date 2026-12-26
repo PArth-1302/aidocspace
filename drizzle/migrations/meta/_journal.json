@@ -15,6 +15,13 @@
       "when": 1798283841333,
       "tag": "0001_lock_down_table_privileges",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798286013792,
+      "tag": "0002_document_live_updates",
+      "breakpoints": true
     }
   ]
 }

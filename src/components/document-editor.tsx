@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { AssistantPanel } from "@/components/assistant-panel";
 import { EditorToolbar } from "@/components/editor-toolbar";
 import { LensSwitcher, LensView } from "@/components/lens-view";
+import { PresenceAvatars } from "@/components/presence-avatars";
 import { ShareDialog } from "@/components/share-dialog";
 import { Button } from "@/components/ui/button";
 import { useDocumentSaver, type SaveStatus } from "@/hooks/use-document-saver";
@@ -15,6 +16,7 @@ import { documentExtensions } from "@/lib/editor-extensions";
 import { MAX_TITLE_LENGTH } from "@/lib/import";
 import type { ReadingView } from "@/lib/insights";
 import { canEdit, canShare, roleLabels } from "@/lib/permissions";
+import type { PresentPerson } from "@/lib/presence";
 import { clearHighlights, highlightQuotes, SourceHighlight } from "@/lib/source-highlight";
 import { cn } from "@/lib/utils";
 
@@ -44,11 +46,14 @@ function SaveIndicator({ status }: { status: SaveStatus }) {
 export function DocumentEditor({
   document: doc,
   userEmail,
+  people,
   onReload,
 }: {
   /** The latest copy from the server; it refreshes in the background. */
   document: DocumentDetail;
   userEmail: string;
+  /** The other people who have this document open right now. */
+  people: PresentPerson[];
   /** Throw away local changes and load the newest version. */
   onReload: () => void;
 }) {
@@ -78,7 +83,14 @@ export function DocumentEditor({
     if (!editor) return;
     if (Date.parse(doc.updatedAt) <= Date.parse(getVersion())) return;
     if (isDirty()) return;
+    // Keep the reader's place when a collaborator's version replaces the text.
+    const { from, to } = editor.state.selection;
+    const focused = editor.isFocused;
     editor.commands.setContent(doc.content, { emitUpdate: false });
+    if (focused) {
+      const end = editor.state.doc.content.size;
+      editor.commands.setTextSelection({ from: Math.min(from, end), to: Math.min(to, end) });
+    }
     setTitle(doc.title);
     setVersion(doc.updatedAt);
   }, [editor, doc.updatedAt, doc.content, doc.title, getVersion, isDirty, setVersion]);
@@ -139,6 +151,7 @@ export function DocumentEditor({
               </span>
             </div>
             <div className="flex shrink-0 items-center gap-3">
+              <PresenceAvatars people={people} />
               {editable && <SaveIndicator status={saver.status} />}
               {!owner && (
                 <span className="rounded-full border px-2.5 py-0.5 text-xs text-muted-foreground">

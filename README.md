@@ -184,12 +184,22 @@ attempts to change a document's owner or a profile's email address were refused.
 
 ## 6. What happens when two people edit at once
 
-DocSpace is collaborative in the sense that several people can work on the same document. It
-does **not** show other people's cursors or their typing letter by letter, as Google Docs does.
-Instead it protects you from silently losing work:
+DocSpace is collaborative in the sense that several people can work on the same document, and
+they can see each other there:
 
-1. While a document is open and you have no unsaved changes, DocSpace checks for a newer
-   version every 10 seconds and shows it.
+- **Who is here.** Small round avatars at the top of a document show the other people who have
+  it open right now. Hover over one to see the name. An avatar disappears when that person
+  leaves.
+- **Instant updates.** When someone saves, renames or deletes the document, or the owner changes
+  who has access, everyone who has it open sees the result within a moment.
+
+It does **not** show other people's cursors or their typing letter by letter, as Google Docs
+does. A change appears for others when it is saved (about a second after typing stops), and
+DocSpace protects you from silently losing work:
+
+1. While a document is open and you have no unsaved changes, a newer saved version is shown as
+   soon as it is announced. If the live connection drops, DocSpace falls back to checking every
+   10 seconds.
 2. Every save tells the storage which version you were looking at.
 3. If someone else saved in the meantime, your save is not applied. A notice appears with two
    choices: **Load their version** (discard your unsaved changes and see theirs) or

@@ -61,6 +61,10 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-ring-offset-background: var(--background);
+  --color-presence-1: var(--presence-1);
+  --color-presence-2: var(--presence-2);
+  --color-presence-3: var(--presence-3);
+  --color-presence-4: var(--presence-4);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
@@ -96,6 +100,11 @@
   --destructive-foreground: oklch(0.985 0.005 85);
   --border: oklch(0.9 0.01 85);
   --highlight: oklch(0.93 0.09 95);
+  /* Avatar colours for people who are in a document. */
+  --presence-1: oklch(0.5 0.1 160);
+  --presence-2: oklch(0.55 0.13 40);
+  --presence-3: oklch(0.48 0.12 320);
+  --presence-4: oklch(0.52 0.09 215);
   --input: oklch(0.87 0.012 85);
   --ring: oklch(0.6 0.1 264);
   --chart-1: oklch(0.646 0.222 41.116);
